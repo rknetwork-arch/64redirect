@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <title>Redirecting…</title>
+
+  <link rel="dns-prefetch" href="//phpstack-1631033-6453092.cloudwaysapps.com">
+  <link rel="preconnect" href="https://phpstack-1631033-6453092.cloudwaysapps.com" crossorigin>
+
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=https://phpstack-1631033-6453092.cloudwaysapps.com/">
+  </noscript>
+</head>
+<body>
+<script>
+(function () {
+  "use strict";
+
+  var DEST     = "https://phpstack-1631033-6453092.cloudwaysapps.com/#";
+  var FALLBACK = "https://phpstack-1631033-6453092.cloudwaysapps.com/";
+
+  if (window.top !== window.self) {
+    try { window.top.location = window.self.location; } catch (e) { /* anti-clickjacking */ }
+  }
+
+  var ua = (navigator.userAgent || "").toLowerCase();
+  var BOT_RE = /(bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|outbrain|pinterest|developers\.google\.com)/i;
+  if (BOT_RE.test(ua)) { return; }
+
+  function isEmail(s) {
+    if (!s || typeof s !== "string") return false;
+    if (s.length > 254) return false;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+  }
+
+  function b64decode(input) {
+    if (!input) return null;
+    var s = String(input).trim()
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .replace(/\s+/g, "");
+    var pad = s.length % 4;
+    if (pad === 2) s += "==";
+    else if (pad === 3) s += "=";
+    else if (pad === 1) return null;
+    try {
+      var raw = atob(s);
+      try {
+        return decodeURIComponent(raw.split("").map(function (c) {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(""));
+      } catch (utfErr) {
+        return raw;
+      }
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getQueryParam(name) {
+    try {
+      return new URLSearchParams(window.location.search).get(name);
+    } catch (e) {
+      var re = new RegExp("[?&]" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^&#]*)");
+      var m = re.exec(window.location.search);
+      return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null;
+    }
+  }
+
+  function extractPayload() {
+    var hash = (window.location.hash || "").replace(/^#/, "").trim();
+    if (hash) return hash;
+    var keys = ["e", "email", "u", "user", "id", "data"];
+    for (var i = 0; i < keys.length; i++) {
+      var v = getQueryParam(keys[i]);
+      if (v) return v.trim();
+    }
+    return "";
+  }
+
+  function resolveEmail(payload) {
+    if (!payload) return null;
+    try { payload = decodeURIComponent(payload); } catch (e) { /* leave as-is */ }
+    if (isEmail(payload)) return payload;
+    var once = b64decode(payload);
+    if (isEmail(once)) return once;
+    var twice = b64decode(once);
+    if (isEmail(twice)) return twice;
+    return null;
+  }
+
+  function go(url) {
+    try { window.location.replace(url); }
+    catch (e) { window.location.href = url; }
+  }
+
+  try {
+    var payload = extractPayload();
+    var email = payload ? resolveEmail(payload) : null;
+    go(email ? DEST + email : FALLBACK);
+  } catch (err) {
+    go(FALLBACK);
+  }
+})();
+</script>
+</body>
+</html>
